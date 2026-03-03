@@ -1,80 +1,240 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Get started with Quest Hunter in minutes - from sign up to completing your first quest
 ---
 
-## Get started in three steps
+<Note>
+  This quickstart assumes you already have Quest Hunter installed. If not, visit the [installation guide](/installation) first.
+</Note>
 
-Get your documentation site running locally and make your first customization.
+Get up and running with Quest Hunter in just a few minutes. This guide walks you through signing up, finding your first quest, and completing your first location.
 
-### Step 1: Set up your local environment
+## Sign up and authenticate
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+<Steps>
+  <Step title="Launch Quest Hunter">
+    Open the Quest Hunter app on your device.
+  </Step>
+  
+  <Step title="Sign in with Google">
+    Tap **Sign in with Google** on the welcome screen. Quest Hunter uses Clerk for secure authentication.
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    You'll be redirected to Google's OAuth consent screen. Authorize Quest Hunter to access your email and basic profile information.
+  </Step>
+  
+  <Step title="Complete your profile">
+    After authentication, your account is automatically created with your Google profile information (name, email, profile photo).
+  </Step>
+</Steps>
+
+<Info>
+  Quest Hunter uses Clerk for authentication, ensuring your credentials are secure and never stored directly in the app.
+</Info>
+
+## Browse and discover quests
+
+<Steps>
+  <Step title="Open the Quests tab">
+    After signing in, you'll land on the **Quests** screen, which shows three tabs:
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
+    - **Empfohlen (Recommended)** - All available quests you haven't completed yet
+    - **Neu (New)** - Recently added quests from the last 7 days
+    - **Fertig (Done)** - Your completed quests
+  </Step>
+  
+  <Step title="Browse available quests">
+    Scroll through the recommended quests. Each quest card displays:
     
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    - Quest name and image
+    - Category (adventure, history, culture, nature, food, drink)
+    - Difficulty level (easy, medium, hard)
+    - Estimated completion time
+    - XP reward
+  </Step>
+  
+  <Step title="Select a quest">
+    Tap any quest card to view its detailed information, including:
+    
+    - Full description
+    - All location checkpoints
+    - Map preview of locations
+    - Quest requirements
+  </Step>
+</Steps>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+<Tip>
+  Start with an "einfach" (easy) difficulty quest for your first experience. These typically have fewer locations and are designed to be completed quickly.
+</Tip>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+## Start your first quest
 
-### Step 3: Go live
+<Steps>
+  <Step title="Review quest details">
+    On the quest detail screen, review:
+    
+    - The quest description and objectives
+    - Number of locations to visit
+    - Estimated time to complete
+    - XP you'll earn upon completion
+  </Step>
+  
+  <Step title="Start the quest">
+    Tap the **Quest starten** (Start quest) button. This creates a `userQuest` record tracking your progress.
+    
+    ```typescript
+    // Behind the scenes
+    await ctx.db.insert("userQuests", {
+      userId: user._id,
+      questId: questId,
+      startedAt: Date.now(),
+    });
+    ```
+  </Step>
+  
+  <Step title="View locations">
+    You'll see all quest locations displayed in order. The map shows each checkpoint with its coordinates.
+  </Step>
+</Steps>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+## Complete your first location
+
+<Steps>
+  <Step title="Navigate to the location">
+    Tap the first location to open its detail screen. You'll see:
+    
+    - Location name and description
+    - Interactive map with GPS coordinates
+    - Distance from your current position
+    - Navigation button
+  </Step>
+  
+  <Step title="Travel to the checkpoint">
+    Use the navigation feature or your preferred maps app to reach the location. The map updates in real-time as you move.
+  </Step>
+  
+  <Step title="Take a verification photo">
+    When you arrive at the location:
+    
+    1. Tap the **Foto aufnehmen** (Take photo) button
+    2. Grant camera permissions if prompted
+    3. Capture a photo of the location
+    4. Review and confirm the photo
+    
+    The photo is uploaded to Convex storage for verification:
+    
+    ```typescript
+    // Upload flow
+    const uploadUrl = await convex.mutation(api.locations.generateUploadUrl);
+    const result = await fetch(uploadUrl, {
+      method: "POST",
+      body: photoBlob,
+    });
+    const { storageId } = await result.json();
+    ```
+  </Step>
+  
+  <Step title="Complete the location">
+    After uploading your photo, tap **Standort abschliessen** (Complete location). The app validates:
+    
+    - You've started the quest
+    - The location belongs to this quest
+    - You haven't already completed this location
+    - The photo was successfully uploaded
+    
+    ```typescript
+    await convex.mutation(api.locations.complete, {
+      questId,
+      locationId,
+      photoStorageId: storageId,
+    });
+    ```
+  </Step>
+</Steps>
+
+<Info>
+  Your location completion is immediately synced to Convex, so your progress is saved even if you close the app.
+</Info>
+
+## Continue and complete the quest
+
+<Steps>
+  <Step title="Visit remaining locations">
+    Repeat the photo verification process for each remaining location in the quest. You can complete locations in any order, though they're numbered for suggested routing.
+  </Step>
+  
+  <Step title="Track your progress">
+    The quest detail screen shows which locations you've completed with checkmarks. Your progress is saved in real-time.
+  </Step>
+  
+  <Step title="Complete the quest">
+    After completing all locations, the app automatically validates your quest completion:
+    
+    ```typescript
+    const [questLocations, completedLocations] = await Promise.all([
+      ctx.db.query("locations").withIndex("by_quest", q => q.eq("questId", questId)).collect(),
+      ctx.db.query("userLocations").withIndex("by_user_and_quest", q => 
+        q.eq("userId", user._id).eq("questId", questId)
+      ).collect(),
+    ]);
+    
+    // Verify all locations are completed
+    if ([...requiredIds].some((id) => !completedIds.has(id)))
+      throw new ConvexError("Quest not finished");
+    
+    // Mark quest complete
+    await ctx.db.patch(userQuest._id, { completedAt: Date.now() });
+    ```
+  </Step>
+  
+  <Step title="Earn your XP">
+    You'll see a completion dialog showing:
+    
+    - XP earned
+    - Quest completion time
+    - Photos you captured
+    
+    Your total XP is updated and the quest moves to your **Fertig (Done)** tab.
+  </Step>
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Explore quest categories" icon="compass" href="/features/quests">
+    Learn about different quest types and how to find quests that match your interests
+  </Card>
+  
+  <Card title="Track your progress" icon="chart-line" href="/features/user-progress">
+    Understand the XP system and how to view your quest statistics
+  </Card>
+  
+  <Card title="Location features" icon="location-dot" href="/features/locations">
+    Deep dive into GPS tracking and photo verification
+  </Card>
+  
+  <Card title="User guide" icon="book" href="/guide/browsing-quests">
+    Complete guide to all Quest Hunter features
+  </Card>
 </CardGroup>
 
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+<AccordionGroup>
+  <Accordion title="Quest mechanics reference">
+    **Quest categories:**
+    - `abenteuer` - Adventure quests
+    - `geschichte` - Historical quests
+    - `kultur` - Cultural experiences
+    - `natur` - Nature exploration
+    - `essen` - Culinary quests
+    - `trinken` - Beverage tours
+    
+    **Difficulty levels:**
+    - `einfach` - Easy (fewer locations, shorter time)
+    - `mittel` - Medium (moderate complexity)
+    - `schwer` - Hard (many locations, longer quests)
+    
+    **Quest states:**
+    - Not Started - Available in Recommended/New tabs
+    - In Progress - Started but not all locations completed
+    - Completed - All locations verified and XP awarded
+  </Accordion>
+</AccordionGroup>

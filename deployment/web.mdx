@@ -1,0 +1,508 @@
+---
+title: Web Deployment
+description: Deploy Quest Hunter as a static web application
+---
+
+## Overview
+
+Quest Hunter can be deployed as a static web application using Expo's web support. This guide covers building and deploying the web version to various hosting platforms.
+
+## Web Configuration
+
+Quest Hunter is configured for web deployment in `app.json`:
+
+```json
+"web": {
+  "output": "static",
+  "favicon": "./assets/images/favicon.png",
+  "bundler": "metro"
+}
+```
+
+### Key Features
+
+- **Static Output**: Generates static HTML, CSS, and JavaScript files
+- **Metro Bundler**: Uses Metro for consistent bundling across platforms
+- **Custom Favicon**: Configured favicon for web browsers
+- **React Native Web**: Translates React Native components to web
+
+<Note>
+  Quest Hunter uses Metro bundler for web builds, ensuring consistency with native builds and supporting the new React Native architecture.
+</Note>
+
+## Building for Web
+
+### Development Build
+
+Run the development server:
+
+<Steps>
+  <Step title="Start development server">
+    ```bash
+    bun web
+    # or
+    expo start --web
+    ```
+    
+    This starts the web development server at `http://localhost:8081`.
+  </Step>
+
+  <Step title="Development with backend">
+    Run both web and backend services:
+    
+    ```bash
+    bun dev
+    ```
+    
+    This uses `mprocs` to run:
+    - Expo development server
+    - Convex backend development server
+  </Step>
+</Steps>
+
+### Production Build
+
+Create a production-optimized static build:
+
+<Steps>
+  <Step title="Set environment variables">
+    Ensure your `.env` file has production values:
+    
+    ```bash
+    EXPO_PUBLIC_CONVEX_URL=https://your-production.convex.cloud
+    EXPO_PUBLIC_CONVEX_SITE_URL=https://your-production.convex.site
+    EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_...
+    ```
+  </Step>
+
+  <Step title="Build static files">
+    ```bash
+    bun build
+    # or
+    expo export
+    ```
+    
+    This generates static files in the `dist/` directory.
+  </Step>
+
+  <Step title="Verify build output">
+    Check the generated files:
+    
+    ```bash
+    ls -la dist/
+    ```
+    
+    You should see:
+    - `index.html` - Main HTML file
+    - `_expo/static/` - Bundled JavaScript and assets
+    - `assets/` - Images and other assets
+  </Step>
+</Steps>
+
+## Deployment Platforms
+
+### Vercel
+
+Deploy to Vercel for optimal performance:
+
+<Steps>
+  <Step title="Install Vercel CLI">
+    ```bash
+    npm install -g vercel
+    ```
+  </Step>
+
+  <Step title="Configure vercel.json">
+    Create `vercel.json` in your project root:
+    
+    ```json
+    {
+      "buildCommand": "bun build",
+      "outputDirectory": "dist",
+      "devCommand": "bun web",
+      "installCommand": "bun install",
+      "framework": null,
+      "env": {
+        "EXPO_PUBLIC_CONVEX_URL": "@convex-url",
+        "EXPO_PUBLIC_CONVEX_SITE_URL": "@convex-site-url",
+        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "@clerk-publishable-key"
+      }
+    }
+    ```
+  </Step>
+
+  <Step title="Add environment variables">
+    ```bash
+    vercel env add EXPO_PUBLIC_CONVEX_URL
+    vercel env add EXPO_PUBLIC_CONVEX_SITE_URL
+    vercel env add EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY
+    ```
+  </Step>
+
+  <Step title="Deploy">
+    ```bash
+    # Deploy to preview
+    vercel
+    
+    # Deploy to production
+    vercel --prod
+    ```
+  </Step>
+</Steps>
+
+### Netlify
+
+Deploy to Netlify:
+
+<Steps>
+  <Step title="Install Netlify CLI">
+    ```bash
+    npm install -g netlify-cli
+    ```
+  </Step>
+
+  <Step title="Configure netlify.toml">
+    Create `netlify.toml`:
+    
+    ```toml
+    [build]
+      command = "bun build"
+      publish = "dist"
+    
+    [build.environment]
+      NODE_VERSION = "24.14.0"
+    
+    [[redirects]]
+      from = "/*"
+      to = "/index.html"
+      status = 200
+    ```
+  </Step>
+
+  <Step title="Deploy">
+    ```bash
+    # Initialize and deploy
+    netlify init
+    netlify deploy --prod
+    ```
+  </Step>
+</Steps>
+
+### GitHub Pages
+
+Deploy to GitHub Pages:
+
+<Steps>
+  <Step title="Build for GitHub Pages">
+    ```bash
+    bun build
+    ```
+  </Step>
+
+  <Step title="Configure homepage">
+    Add to `package.json`:
+    
+    ```json
+    {
+      "homepage": "https://yourusername.github.io/quest-hunter"
+    }
+    ```
+  </Step>
+
+  <Step title="Deploy with gh-pages">
+    ```bash
+    npm install -g gh-pages
+    gh-pages -d dist
+    ```
+  </Step>
+</Steps>
+
+<Warning>
+  GitHub Pages doesn't support environment variables at build time. You'll need to build locally with production environment variables or use GitHub Actions.
+</Warning>
+
+### AWS S3 + CloudFront
+
+Deploy to AWS:
+
+<Steps>
+  <Step title="Build static files">
+    ```bash
+    bun build
+    ```
+  </Step>
+
+  <Step title="Create S3 bucket">
+    ```bash
+    aws s3 mb s3://quest-hunter-web
+    aws s3 website s3://quest-hunter-web --index-document index.html
+    ```
+  </Step>
+
+  <Step title="Upload files">
+    ```bash
+    aws s3 sync dist/ s3://quest-hunter-web --delete
+    ```
+  </Step>
+
+  <Step title="Configure CloudFront">
+    1. Create CloudFront distribution
+    2. Set origin to S3 bucket
+    3. Configure custom error response for SPA routing
+    4. Add custom domain and SSL certificate
+  </Step>
+</Steps>
+
+## Environment Variables
+
+### Build-Time Variables
+
+Variables prefixed with `EXPO_PUBLIC_` are bundled at build time:
+
+```bash
+EXPO_PUBLIC_CONVEX_URL=https://your-deployment.convex.cloud
+EXPO_PUBLIC_CONVEX_SITE_URL=https://your-deployment.convex.site
+EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_...
+```
+
+<Warning>
+  Environment variables are bundled into the JavaScript at build time. Any changes require rebuilding and redeploying the app.
+</Warning>
+
+### Platform-Specific Configuration
+
+For different environments (staging, production):
+
+1. Create environment-specific files:
+   - `.env.production`
+   - `.env.staging`
+
+2. Load the appropriate file during build:
+   ```bash
+   # Production
+   cp .env.production .env && bun build
+   
+   # Staging
+   cp .env.staging .env && bun build
+   ```
+
+## Web-Specific Considerations
+
+### Google Maps API Key
+
+<Note>
+  The Google Maps API key in `app.json` is for Android only. For web deployment with maps, you need to configure a separate web API key.
+</Note>
+
+If using Google Maps on web:
+
+1. Create a web-restricted API key in Google Cloud Console
+2. Add HTTP referrer restrictions
+3. Configure in your web app separately from the Android key
+
+### Location Permissions
+
+Web browsers handle location permissions differently:
+
+- Users see browser permission prompt
+- HTTPS required for location access
+- Permission is per-domain
+- No persistent permission like mobile apps
+
+<Warning>
+  Location features require HTTPS in production. Local development works over HTTP, but production deployments must use HTTPS.
+</Warning>
+
+### PWA Configuration (Optional)
+
+To make Quest Hunter installable as a Progressive Web App:
+
+<Steps>
+  <Step title="Add manifest.json">
+    Create `public/manifest.json`:
+    
+    ```json
+    {
+      "short_name": "Quest Hunter",
+      "name": "Quest Hunter - Location-Based Quests",
+      "icons": [
+        {
+          "src": "favicon.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        },
+        {
+          "src": "favicon.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ],
+      "start_url": "/",
+      "display": "standalone",
+      "theme_color": "#E6F4FE",
+      "background_color": "#ffffff"
+    }
+    ```
+  </Step>
+
+  <Step title="Link manifest in HTML">
+    Expo automatically includes the manifest, but verify in `dist/index.html`:
+    
+    ```html
+    <link rel="manifest" href="/manifest.json">
+    ```
+  </Step>
+
+  <Step title="Add service worker (optional)">
+    For offline support, add a service worker using Workbox or similar tools.
+  </Step>
+</Steps>
+
+## Performance Optimization
+
+### Code Splitting
+
+Expo's web build automatically splits code by route when using `expo-router`.
+
+### Asset Optimization
+
+1. **Images**: Use `expo-image` which optimizes for web
+2. **Fonts**: Preload critical fonts
+3. **Bundle Size**: Analyze with:
+   ```bash
+   expo export --dump-sourcemap
+   ```
+
+### Caching Strategy
+
+Configure caching headers on your hosting platform:
+
+```
+# Static assets (JS, CSS, images)
+Cache-Control: public, max-age=31536000, immutable
+
+# HTML files
+Cache-Control: public, max-age=0, must-revalidate
+```
+
+## Testing Web Build Locally
+
+Test the production build locally:
+
+<Steps>
+  <Step title="Build for production">
+    ```bash
+    bun build
+    ```
+  </Step>
+
+  <Step title="Serve static files">
+    ```bash
+    npx serve dist
+    ```
+    
+    Or use any static file server:
+    ```bash
+    # Python
+    python -m http.server 8000 --directory dist
+    
+    # Node.js
+    npx http-server dist
+    ```
+  </Step>
+
+  <Step title="Test in browser">
+    Open `http://localhost:8000` and verify:
+    - App loads correctly
+    - Routing works (try refreshing on different routes)
+    - Environment variables are correct
+    - External services (Convex, Clerk) connect properly
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+### Blank Screen on Load
+
+Common causes:
+
+1. **Missing environment variables**: Check browser console for errors
+2. **CORS issues**: Verify API endpoints allow your domain
+3. **Build errors**: Check build output for warnings
+
+### Routing Issues
+
+If routes don't work after refresh:
+
+1. Configure your hosting platform for SPA routing
+2. Ensure all requests are redirected to `index.html`
+3. Check `netlify.toml` or `vercel.json` configuration
+
+### Asset Loading Failures
+
+If images or assets don't load:
+
+1. Verify asset paths are relative
+2. Check build output includes all assets
+3. Ensure hosting platform serves all file types correctly
+
+### Performance Issues
+
+1. **Large bundle size**: Use source map analysis to identify large dependencies
+2. **Slow load time**: Enable compression (gzip/brotli) on hosting
+3. **Render performance**: Check React DevTools Profiler
+
+## CI/CD Automation
+
+### GitHub Actions Example
+
+Create `.github/workflows/deploy-web.yml`:
+
+```yaml
+name: Deploy Web
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: 1.3.9
+      
+      - name: Install dependencies
+        run: bun install
+      
+      - name: Build
+        env:
+          EXPO_PUBLIC_CONVEX_URL: ${{ secrets.EXPO_PUBLIC_CONVEX_URL }}
+          EXPO_PUBLIC_CONVEX_SITE_URL: ${{ secrets.EXPO_PUBLIC_CONVEX_SITE_URL }}
+          EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+        run: bun build
+      
+      - name: Deploy to Vercel
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          vercel-args: '--prod'
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="iOS Deployment" icon="apple" href="/deployment/ios">
+    Deploy to App Store and TestFlight
+  </Card>
+  
+  <Card title="Android Deployment" icon="android" href="/deployment/android">
+    Deploy to Google Play Store
+  </Card>
+</CardGroup>

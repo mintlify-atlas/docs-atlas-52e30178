@@ -1,0 +1,389 @@
+---
+title: "Quests API"
+description: "Quest queries and mutations for managing quests in Quest Hunter"
+---
+
+## Overview
+
+The Quests API provides endpoints for retrieving quest information, tracking quest progress, and managing quest completion. All endpoints require authentication.
+
+## Queries
+
+### get
+
+Retrieves a single quest by ID.
+
+```typescript
+import { api } from "@/convex/_generated/api";
+import { useQuery } from "convex/react";
+
+const quest = useQuery(api.quests.get, { questId });
+```
+
+<ParamField path="questId" type="Id<'quests'>" required>
+  The unique identifier of the quest to retrieve
+</ParamField>
+
+<ResponseField name="quest" type="Quest">
+  The quest object with all fields
+</ResponseField>
+
+**Quest Object Structure:**
+
+<ResponseField name="_id" type="Id<'quests'>">
+  Unique quest identifier
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Quest name
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  Detailed quest description
+</ResponseField>
+
+<ResponseField name="estimatedTime" type="number">
+  Estimated time to complete in minutes
+</ResponseField>
+
+<ResponseField name="difficulty" type="'einfach' | 'mittel' | 'schwer'">
+  Quest difficulty level (easy, medium, hard in German)
+</ResponseField>
+
+<ResponseField name="xp" type="number">
+  Experience points awarded for completion
+</ResponseField>
+
+<ResponseField name="category" type="'abenteuer' | 'geschichte' | 'kultur' | 'natur' | 'essen' | 'trinken'">
+  Quest category (adventure, history, culture, nature, food, drinks in German)
+</ResponseField>
+
+<ResponseField name="imageUrl" type="string">
+  URL to the quest's cover image
+</ResponseField>
+
+**Errors:**
+- **"Quest not found"** - The specified quest ID doesn't exist
+- **"Not authenticated"** - User is not logged in
+
+---
+
+### listRecommended
+
+Returns all quests that the user hasn't completed yet.
+
+```typescript
+import { api } from "@/convex/_generated/api";
+import { useQuery } from "convex/react";
+
+const recommendedQuests = useQuery(api.quests.listRecommended);
+```
+
+<ResponseField name="quests" type="Quest[]">
+  Array of quests the user hasn't completed
+</ResponseField>
+
+**Example Response:**
+```typescript
+[
+  {
+    _id: "quest123",
+    name: "Historical Berlin",
+    description: "Explore the rich history of Berlin",
+    estimatedTime: 120,
+    difficulty: "mittel",
+    xp: 100,
+    category: "geschichte",
+    imageUrl: "https://..."
+  },
+  // ... more quests
+]
+```
+
+**Errors:**
+- **"Not authenticated"** - User is not logged in
+
+---
+
+### listNew
+
+Returns quests created within the last 7 days that the user hasn't completed.
+
+```typescript
+import { api } from "@/convex/_generated/api";
+import { useQuery } from "convex/react";
+
+const newQuests = useQuery(api.quests.listNew);
+```
+
+<ResponseField name="quests" type="Quest[]">
+  Array of new quests (created in the last 7 days) that the user hasn't completed
+</ResponseField>
+
+**Implementation:**
+```typescript
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+const cutoff = Date.now() - SEVEN_DAYS_MS;
+
+return allQuests.filter(
+  (quest) =>
+    quest._creationTime >= cutoff && !completedQuestIds.has(quest._id),
+);
+```
+
+**Errors:**
+- **"Not authenticated"** - User is not logged in
+
+---
+
+### listFinished
+
+Returns all quests the user has completed.
+
+```typescript
+import { api } from "@/convex/_generated/api";
+import { useQuery } from "convex/react";
+
+const finishedQuests = useQuery(api.quests.listFinished);
+```
+
+<ResponseField name="quests" type="Quest[]">
+  Array of quests the user has completed
+</ResponseField>
+
+**Errors:**
+- **"Not authenticated"** - User is not logged in
+
+---
+
+### listInProgress
+
+Returns quest IDs for all quests the user has started but not completed.
+
+```typescript
+import { api } from "@/convex/_generated/api";
+import { useQuery } from "convex/react";
+
+const inProgressQuestIds = useQuery(api.quests.listInProgress);
+```
+
+<ResponseField name="questIds" type="Id<'quests'>[]">
+  Array of quest IDs currently in progress
+</ResponseField>
+
+**Example Response:**
+```typescript
+["quest123", "quest456", "quest789"]
+```
+
+**Implementation:**
+```typescript
+const userQuests = await ctx.db
+  .query("userQuests")
+  .withIndex("by_user", (q) => q.eq("userId", user._id))
+  .filter((q) => q.eq(q.field("completedAt"), undefined))
+  .collect();
+
+return userQuests.map((uq) => uq.questId);
+```
+
+**Errors:**
+- **"Not authenticated"** - User is not logged in
+
+---
+
+### getStatus
+
+Retrieves the user's progress status for a specific quest.
+
+```typescript
+import { api } from "@/convex/_generated/api";
+import { useQuery } from "convex/react";
+
+const questStatus = useQuery(api.quests.getStatus, { questId });
+```
+
+<ParamField path="questId" type="Id<'quests'>" required>
+  The quest ID to check status for
+</ParamField>
+
+<ResponseField name="userQuest" type="UserQuest | null">
+  The user's quest progress, or null if not started
+</ResponseField>
+
+**UserQuest Object:**
+
+<ResponseField name="_id" type="Id<'userQuests'>">
+  Unique user quest record identifier
+</ResponseField>
+
+<ResponseField name="userId" type="Id<'users'>">
+  The user's ID
+</ResponseField>
+
+<ResponseField name="questId" type="Id<'quests'>">
+  The quest ID
+</ResponseField>
+
+<ResponseField name="startedAt" type="number">
+  Unix timestamp when the quest was started
+</ResponseField>
+
+<ResponseField name="completedAt" type="number | undefined">
+  Unix timestamp when the quest was completed (undefined if in progress)
+</ResponseField>
+
+**Example Response:**
+```typescript
+{
+  _id: "userQuest123",
+  userId: "user456",
+  questId: "quest789",
+  startedAt: 1709481600000,
+  completedAt: undefined // or timestamp if completed
+}
+```
+
+**Errors:**
+- **"Not authenticated"** - User is not logged in
+
+---
+
+## Mutations
+
+### start
+
+Starts a quest for the current user.
+
+```typescript
+import { api } from "@/convex/_generated/api";
+import { useMutation } from "convex/react";
+
+const startQuest = useMutation(api.quests.start);
+
+await startQuest({ questId });
+```
+
+<ParamField path="questId" type="Id<'quests'>" required>
+  The ID of the quest to start
+</ParamField>
+
+<ResponseField name="userQuestId" type="Id<'userQuests'>">
+  The ID of the newly created user quest record
+</ResponseField>
+
+**Implementation:**
+```typescript
+return await ctx.db.insert("userQuests", {
+  userId: user._id,
+  questId,
+  startedAt: Date.now(),
+});
+```
+
+**Errors:**
+- **"Quest not found"** - The specified quest ID doesn't exist
+- **"Quest already in progress"** - User has already started this quest
+- **"Quest already completed"** - User has already completed this quest
+- **"Not authenticated"** - User is not logged in
+
+---
+
+### complete
+
+Marks a quest as completed for the current user. Validates that all locations have been visited.
+
+```typescript
+import { api } from "@/convex/_generated/api";
+import { useMutation } from "convex/react";
+
+const completeQuest = useMutation(api.quests.complete);
+
+await completeQuest({ questId });
+```
+
+<ParamField path="questId" type="Id<'quests'>" required>
+  The ID of the quest to complete
+</ParamField>
+
+**Validation Logic:**
+
+The mutation performs comprehensive validation:
+
+1. Checks if the quest has been started
+2. Checks if the quest is already completed
+3. Retrieves all locations for the quest
+4. Retrieves all user-completed locations
+5. Verifies that every required location has been visited
+
+```typescript
+const requiredIds = new Set(questLocations.map((l) => l._id));
+const completedIds = new Set(completedLocations.map((cl) => cl.locationId));
+if ([...requiredIds].some((id) => !completedIds.has(id)))
+  throw new ConvexError("Quest not finished");
+```
+
+**Errors:**
+- **"Quest not started"** - User hasn't started this quest yet
+- **"Quest already completed"** - User has already completed this quest
+- **"Quest not finished"** - Not all required locations have been visited
+- **"Not authenticated"** - User is not logged in
+
+**Example Usage:**
+
+<CodeGroup>
+```typescript React Component
+import { api } from "@/convex/_generated/api";
+import { useMutation, useQuery } from "convex/react";
+
+function QuestCompletion({ questId }) {
+  const completeQuest = useMutation(api.quests.complete);
+  const locations = useQuery(api.locations.listByQuest, { questId });
+  const completed = useQuery(api.locations.listCompleted, { questId });
+
+  const allLocationsVisited = 
+    locations?.length === completed?.length;
+
+  const handleComplete = async () => {
+    try {
+      await completeQuest({ questId });
+      // Show success message
+    } catch (error) {
+      // Handle errors: "Quest not finished", etc.
+    }
+  };
+
+  return (
+    <button 
+      onClick={handleComplete}
+      disabled={!allLocationsVisited}
+    >
+      Complete Quest
+    </button>
+  );
+}
+```
+
+```typescript Error Handling
+import { ConvexError } from "convex/values";
+
+try {
+  await completeQuest({ questId });
+  console.log("Quest completed successfully!");
+} catch (error) {
+  if (error instanceof ConvexError) {
+    switch (error.message) {
+      case "Quest not started":
+        // Prompt user to start quest first
+        break;
+      case "Quest not finished":
+        // Show remaining locations
+        break;
+      case "Quest already completed":
+        // Redirect to quest details
+        break;
+    }
+  }
+}
+```
+</CodeGroup>

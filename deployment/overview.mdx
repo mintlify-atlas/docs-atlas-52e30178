@@ -1,0 +1,262 @@
+---
+title: Deployment Overview
+description: Prerequisites and overview for deploying Quest Hunter to iOS, Android, and web platforms
+---
+
+## Overview
+
+Quest Hunter is built with Expo and can be deployed to multiple platforms:
+
+- **iOS**: App Store and TestFlight
+- **Android**: Google Play Store and APK distribution
+- **Web**: Static web deployment
+
+This guide covers the deployment process using Expo Application Services (EAS).
+
+## Prerequisites
+
+<Steps>
+  <Step title="Install Node.js and Bun">
+    Quest Hunter requires specific runtime versions:
+    
+    - Node.js >= 24.14.0
+    - Bun 1.3.9 (package manager)
+    
+    ```bash
+    # Check versions
+    node --version
+    bun --version
+    ```
+  </Step>
+
+  <Step title="Install EAS CLI">
+    Install the Expo Application Services CLI globally:
+    
+    ```bash
+    npm install -g eas-cli
+    ```
+    
+    Verify installation:
+    
+    ```bash
+    eas --version
+    # Should be >= 18.0.5
+    ```
+  </Step>
+
+  <Step title="Create Expo Account">
+    Sign up for an Expo account at [expo.dev](https://expo.dev) if you don't have one.
+    
+    Login to EAS:
+    
+    ```bash
+    eas login
+    ```
+  </Step>
+
+  <Step title="Configure Environment Variables">
+    Create a `.env` file based on `.env.example`:
+    
+    ```bash
+    cp .env.example .env
+    ```
+    
+    Configure the following required variables:
+    
+    ```bash
+    # Convex Backend
+    CONVEX_DEPLOYMENT=your-deployment-name
+    EXPO_PUBLIC_CONVEX_URL=https://your-deployment.convex.cloud
+    EXPO_PUBLIC_CONVEX_SITE_URL=https://your-deployment.convex.site
+    
+    # Clerk Authentication
+    EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+    CLERK_JWT_ISSUER_DOMAIN=your-domain.clerk.accounts.dev
+    CLERK_WEBHOOK_SECRET=whsec_...
+    ```
+    
+    <Note>
+      These environment variables are required for the app to function. Make sure to configure them before building.
+    </Note>
+  </Step>
+
+  <Step title="Apple Developer Account (iOS only)">
+    For iOS deployment, you need:
+    
+    - Apple Developer Program membership ($99/year)
+    - Apple ID with 2FA enabled
+    - App Store Connect access
+  </Step>
+
+  <Step title="Google Play Console Account (Android only)">
+    For Android deployment, you need:
+    
+    - Google Play Console account ($25 one-time fee)
+    - Payment profile set up
+  </Step>
+</Steps>
+
+## Project Configuration
+
+### App Identifiers
+
+Quest Hunter is configured with the following identifiers:
+
+- **iOS Bundle ID**: `com.levinbaenninger.questhunter`
+- **Android Package**: `com.levinbaenninger.questhunter`
+- **App Name**: quest-hunter
+- **App Scheme**: `questhunter://`
+
+### EAS Project
+
+The app is linked to EAS project:
+
+```
+Project ID: 05cc8c91-3a53-4658-a58d-24ec09f5b51c
+```
+
+### Build Profiles
+
+Quest Hunter uses the following build profiles defined in `eas.json`:
+
+<Tabs>
+  <Tab title="development">
+    Internal development builds with dev client enabled:
+    
+    ```json
+    {
+      "developmentClient": true,
+      "distribution": "internal"
+    }
+    ```
+  </Tab>
+  
+  <Tab title="preview">
+    Internal preview builds for testing:
+    
+    ```json
+    {
+      "distribution": "internal"
+    }
+    ```
+  </Tab>
+  
+  <Tab title="production">
+    Production builds for app stores with auto-incrementing version:
+    
+    ```json
+    {
+      "autoIncrement": true
+    }
+    ```
+  </Tab>
+  
+  <Tab title="development-simulator">
+    iOS simulator builds for local development:
+    
+    ```json
+    {
+      "developmentClient": true,
+      "distribution": "internal",
+      "ios": {
+        "simulator": true
+      },
+      "environment": "development"
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Platform-Specific Permissions
+
+### Android Permissions
+
+Quest Hunter requires the following Android permissions:
+
+```xml
+android.permission.ACCESS_FINE_LOCATION
+android.permission.ACCESS_COARSE_LOCATION
+```
+
+These are configured in `app.json` and are required for the map and location features.
+
+### iOS Info.plist
+
+Location permission message:
+
+```
+Allow Quest Hunter to use your location
+```
+
+Encryption declaration:
+
+```
+ITSAppUsesNonExemptEncryption: false
+```
+
+## Required API Keys
+
+### Google Maps API Key
+
+<Warning>
+  The Google Maps API key in `app.json` is currently hardcoded. For production deployment, you should:
+  
+  1. Generate your own API key from Google Cloud Console
+  2. Restrict the API key to your app's bundle ID/package name
+  3. Update the key in `app.json` under `android.config.googleMaps.apiKey`
+</Warning>
+
+Current configuration:
+
+```json
+"android": {
+  "config": {
+    "googleMaps": {
+      "apiKey": "AIzaSyC0_rhFvjF2ui609lI7IYaUGmuOptp5Xp0"
+    }
+  }
+}
+```
+
+## Next Steps
+
+<CardGroup cols={3}>
+  <Card title="iOS Deployment" icon="apple" href="/deployment/ios">
+    Deploy to App Store and TestFlight
+  </Card>
+  
+  <Card title="Android Deployment" icon="android" href="/deployment/android">
+    Deploy to Google Play Store
+  </Card>
+  
+  <Card title="Web Deployment" icon="globe" href="/deployment/web">
+    Deploy web version with static export
+  </Card>
+</CardGroup>
+
+## Troubleshooting
+
+### EAS CLI Version Issues
+
+If you encounter version conflicts, ensure your EAS CLI version is >= 18.0.5:
+
+```bash
+eas upgrade
+```
+
+### Environment Variable Issues
+
+<Note>
+  Environment variables prefixed with `EXPO_PUBLIC_` are bundled into your app at build time. Changes to these variables require rebuilding the app.
+</Note>
+
+Non-prefixed variables are used during build time only.
+
+### Build Failures
+
+Check the EAS build logs:
+
+```bash
+eas build:list
+eas build:view [BUILD_ID]
+```

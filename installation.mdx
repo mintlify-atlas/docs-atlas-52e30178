@@ -1,0 +1,501 @@
+---
+title: Installation
+description: Install Quest Hunter on iOS, Android, or web and configure your environment
+---
+
+## Choose your platform
+
+Quest Hunter is built with Expo and React Native, providing a native experience on iOS and Android, plus web support for desktop browsing. Select your platform to get started.
+
+<CardGroup cols={3}>
+  <Card title="iOS" icon="apple" />
+  <Card title="Android" icon="android" />
+  <Card title="Web" icon="globe" />
+</CardGroup>
+
+## iOS installation
+
+<Steps>
+  <Step title="Requirements">
+    Before installing Quest Hunter on iOS, ensure you have:
+    - iOS device running iOS 13.0 or later
+    - Apple ID for App Store access
+    - At least 100 MB of free storage
+
+    <Info>
+      Quest Hunter supports both iPhone and iPad with optimized layouts for tablets.
+    </Info>
+  </Step>
+  
+  <Step title="Download from App Store">
+    Search for "Quest Hunter" in the App Store or use the direct link:
+    - App Bundle ID: `com.levinbaenninger.questhunter`
+    - Publisher: Levin Baenninger
+
+    Tap **Get** to download and install the app.
+  </Step>
+  
+  <Step title="Grant permissions">
+    On first launch, Quest Hunter requests:
+
+    **Location permissions**: Required to show your position on maps and help you navigate to quest locations.
+
+    The permission request shows: *"Allow Quest Hunter to use your location"*
+
+    **Camera permissions**: Required to capture photos at quest checkpoints.
+
+    <Warning>
+      Without location and camera permissions, you won't be able to complete quests. You can grant these permissions later in iOS Settings > Quest Hunter.
+    </Warning>
+  </Step>
+  
+  <Step title="Sign in">
+    Launch Quest Hunter and sign in with your Google account. See the [Quickstart guide](/quickstart#sign-up-and-authenticate) for authentication details.
+  </Step>
+</Steps>
+
+### iOS-specific features
+
+<AccordionGroup>
+  <Accordion title="Edge-to-edge display" icon="mobile-screen">
+    Quest Hunter uses React Native's safe area context to provide an edge-to-edge experience on devices with notches and dynamic islands, while keeping content in safe viewing areas.
+  </Accordion>
+
+  <Accordion title="App scheme" icon="link">
+    The custom URL scheme `questhunter://` allows deep linking into specific quests and locations from external sources.
+  </Accordion>
+
+  <Accordion title="Dark mode support" icon="moon">
+    Quest Hunter automatically adapts to your iOS appearance settings (Light/Dark/Auto) using the `userInterfaceStyle: automatic` configuration.
+  </Accordion>
+</AccordionGroup>
+
+## Android installation
+
+<Steps>
+  <Step title="Requirements">
+    Before installing Quest Hunter on Android, ensure you have:
+    - Android device running Android 6.0 (API 23) or later
+    - Google Play account
+    - At least 100 MB of free storage
+    - Google Play Services installed (for authentication)
+  </Step>
+  
+  <Step title="Download from Play Store">
+    Search for "Quest Hunter" in the Google Play Store or use the direct link:
+    - Package Name: `com.levinbaenninger.questhunter`
+    - Publisher: Levin Baenninger
+
+    Tap **Install** to download and install the app.
+  </Step>
+  
+  <Step title="Grant permissions">
+    Quest Hunter requests two runtime permissions:
+
+    **Location permissions**:
+    ```xml
+    android.permission.ACCESS_FINE_LOCATION
+    android.permission.ACCESS_COARSE_LOCATION
+    ```
+
+    These are required for:
+    - Showing your position on quest maps
+    - Calculating distance to checkpoints
+    - Providing navigation assistance
+
+    **Camera permission**: Required for photo verification at quest locations.
+
+    <Note>
+      Android 6.0+ uses runtime permissions. You'll be prompted to grant access when starting your first quest and taking your first photo.
+    </Note>
+  </Step>
+  
+  <Step title="Sign in">
+    Launch Quest Hunter and sign in with your Google account. The app uses Google OAuth through Clerk for seamless authentication.
+  </Step>
+</Steps>
+
+### Android-specific features
+
+<AccordionGroup>
+  <Accordion title="Google Maps integration" icon="map">
+    Quest Hunter uses Google Maps on Android with API key integration for high-quality map rendering. The maps show:
+    - Quest location markers
+    - Your current position
+    - Distance and directions to checkpoints
+
+    Maps are powered by the `expo-maps` library with native Google Maps views.
+  </Accordion>
+
+  <Accordion title="Edge-to-edge display" icon="mobile-screen">
+    Quest Hunter enables Android's edge-to-edge mode (`edgeToEdgeEnabled: true`) for immersive full-screen experience on modern Android devices.
+  </Accordion>
+
+  <Accordion title="Adaptive icon" icon="shapes">
+    The app features an adaptive icon that conforms to different device launcher styles:
+    - Foreground image: Main app logo
+    - Background: Custom color (#E6F4FE)
+    - Monochrome variant: For themed icons on Android 13+
+  </Accordion>
+
+  <Accordion title="Predictive back gesture" icon="hand-pointer">
+    Predictive back gestures are disabled (`predictiveBackGestureEnabled: false`) to provide custom back handling within quests, preventing accidental exits.
+  </Accordion>
+</AccordionGroup>
+
+## Web installation
+
+Quest Hunter is also available as a web application for desktop and tablet browsers.
+
+<Steps>
+  <Step title="Requirements">
+    To use Quest Hunter on the web, you need:
+    - Modern browser (Chrome 90+, Firefox 88+, Safari 14+, Edge 90+)
+    - JavaScript enabled
+    - Location services enabled in browser
+    - Camera access for photo capture
+  </Step>
+  
+  <Step title="Access the web app">
+    Navigate to the Quest Hunter web URL in your browser:
+
+    ```
+    https://quest-hunter.vercel.app
+    ```
+
+    <Info>
+      The web version is a static site built with Metro bundler and optimized for performance.
+    </Info>
+  </Step>
+  
+  <Step title="Grant browser permissions">
+    When prompted, allow:
+
+    **Location access**: Required for map features
+    - Click the location icon in your browser's address bar
+    - Select "Always allow" for best experience
+
+    **Camera access**: Required for photo verification
+    - Grant access when starting photo capture
+    - Permissions persist per browser session
+  </Step>
+  
+  <Step title="Sign in">
+    Use Google OAuth to sign in. The web version uses the same authentication flow as mobile apps.
+  </Step>
+</Steps>
+
+### Web-specific features
+
+<AccordionGroup>
+  <Accordion title="Progressive Web App (PWA)" icon="download">
+    Quest Hunter can be installed as a PWA on supported browsers:
+    1. Visit the web app
+    2. Look for the install prompt in your browser
+    3. Click "Install" to add Quest Hunter to your home screen or app drawer
+
+    The PWA provides:
+    - Offline capability for cached data
+    - Native-like app experience
+    - Faster subsequent loads
+  </Accordion>
+
+  <Accordion title="Responsive design" icon="desktop">
+    The web version adapts to different screen sizes:
+    - Desktop: Full-width layout with optimized navigation
+    - Tablet: Responsive card grids and comfortable touch targets
+    - Mobile web: Native-like mobile experience
+  </Accordion>
+
+  <Accordion title="Camera support" icon="camera">
+    Web browsers use the MediaDevices API for camera access. On desktop:
+    - You'll be prompted to select a camera
+    - Webcam photos work for verification
+    - Mobile web uses device cameras normally
+  </Accordion>
+</AccordionGroup>
+
+## Development setup
+
+Developers who want to run Quest Hunter locally or contribute to the project can set up the development environment.
+
+<Note>
+  This section is for developers only. Regular users should install from the App Store, Play Store, or web.
+</Note>
+
+### Prerequisites
+
+Install the required tools:
+
+<CodeGroup>
+```bash Node.js
+# Quest Hunter requires Node.js 24.14.0 or later
+node --version  # Should show v24.14.0+
+```
+
+```bash Bun
+# Install Bun 1.3.9 (package manager)
+curl -fsSL https://bun.sh/install | bash
+bun --version  # Should show 1.3.9
+```
+
+```bash Expo CLI
+# Install Expo CLI globally
+npm install -g expo-cli
+```
+</CodeGroup>
+
+### Clone and install
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/yourusername/quest-hunter.git
+    cd quest-hunter
+    ```
+  </Step>
+  
+  <Step title="Install dependencies">
+    ```bash
+    bun install
+    ```
+
+    This installs all dependencies defined in `package.json`, including:
+    - `expo` ~54.0.33
+    - `react-native` 0.81.5
+    - `@clerk/clerk-expo` ^2.19.27
+    - `convex` ^1.32.0
+    - `expo-maps` ~0.12.10
+  </Step>
+  
+  <Step title="Configure environment">
+    Create a `.env.local` file with your credentials:
+
+    ```bash .env.local
+    # Clerk authentication
+    EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_key
+
+    # Convex backend
+    CONVEX_DEPLOYMENT=your_convex_deployment_url
+    NEXT_PUBLIC_CONVEX_URL=https://your-deployment.convex.cloud
+
+    # Google Maps (Android)
+    GOOGLE_MAPS_API_KEY=your_google_maps_key
+    ```
+
+    <Warning>
+      Never commit your `.env.local` file to version control. It contains sensitive credentials.
+    </Warning>
+  </Step>
+  
+  <Step title="Start the development server">
+    ```bash
+    bun dev
+    ```
+
+    This command runs:
+    - `expo start` - Starts the Expo development server
+    - `convex dev` - Starts the Convex backend in development mode
+
+    Both processes run in parallel using `mprocs`.
+  </Step>
+</Steps>
+
+### Run on devices
+
+<Tabs>
+  <Tab title="iOS">
+    ```bash
+    bun run:ios
+    ```
+
+    This builds and runs the app on an iOS simulator or connected device. Requires:
+    - macOS with Xcode installed
+    - iOS simulator or physical device connected
+  </Tab>
+  
+  <Tab title="Android">
+    ```bash
+    bun run:android
+    ```
+
+    This builds and runs the app on an Android emulator or connected device. Requires:
+    - Android Studio with SDK installed
+    - Android emulator running or physical device connected via ADB
+  </Tab>
+  
+  <Tab title="Web">
+    ```bash
+    bun web
+    ```
+
+    Opens Quest Hunter in your default browser at `http://localhost:8081`.
+  </Tab>
+</Tabs>
+
+### Development scripts
+
+<CodeGroup>
+```bash Type checking
+# Run TypeScript type checker
+bun typecheck
+```
+
+```bash Linting
+# Check for code quality issues
+bun lint
+
+# Auto-fix linting issues
+bun lint:fix
+```
+
+```bash Formatting
+# Check code formatting
+bun format
+
+# Auto-format code
+bun format:fix
+```
+
+```bash Build
+# Create production build
+bun build
+```
+</CodeGroup>
+
+## Configuration reference
+
+<AccordionGroup>
+  <Accordion title="app.json configuration" icon="gear">
+    The `app.json` file configures Expo settings:
+
+    ```json
+    {
+      "expo": {
+        "name": "quest-hunter",
+        "slug": "quest-hunter",
+        "version": "1.0.0",
+        "scheme": "questhunter",
+        "newArchEnabled": true,
+        "experiments": {
+          "typedRoutes": true,
+          "reactCompiler": true
+        }
+      }
+    }
+    ```
+
+    Key features:
+    - **New Architecture**: Enabled for better performance
+    - **Typed Routes**: Type-safe navigation with Expo Router
+    - **React Compiler**: Experimental optimizations for React 19
+  </Accordion>
+
+  <Accordion title="Plugins" icon="puzzle-piece">
+    Quest Hunter uses these Expo plugins:
+
+    - `expo-router`: File-based routing
+    - `expo-splash-screen`: Custom splash screen with light/dark variants
+    - `expo-web-browser`: OAuth redirects
+    - `expo-maps`: Native map views with location permissions
+
+    Plugins are configured in `app.json` under the `plugins` array.
+  </Accordion>
+
+  <Accordion title="Project ID" icon="id-card">
+    The Expo Application Services (EAS) project ID is:
+    ```
+    05cc8c91-3a53-4658-a58d-24ec09f5b51c
+    ```
+
+    This ID links the local project to EAS for builds, updates, and submissions.
+  </Accordion>
+</AccordionGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Location permissions not working" icon="location-crosshairs">
+    **iOS**: Check Settings > Quest Hunter > Location. Ensure "While Using the App" is selected.
+
+    **Android**: Go to Settings > Apps > Quest Hunter > Permissions > Location. Enable "Allow only while using the app".
+
+    **Web**: Click the location icon in your browser's address bar and select "Allow".
+  </Accordion>
+
+  <Accordion title="Camera not opening" icon="camera">
+    **iOS**: Check Settings > Quest Hunter > Camera is enabled.
+
+    **Android**: Go to Settings > Apps > Quest Hunter > Permissions > Camera and enable it.
+
+    **Web**: Ensure your browser supports the MediaDevices API and you've granted camera access.
+  </Accordion>
+
+  <Accordion title="Google sign-in fails" icon="circle-xmark">
+    Ensure:
+    - You have an active internet connection
+    - Google Play Services is installed (Android)
+    - Clerk is properly configured with Google OAuth
+    - Your device date and time are correct
+
+    Try signing out and back in, or clearing the app cache.
+  </Accordion>
+
+  <Accordion title="Maps not loading" icon="map">
+    **Android**: Verify the Google Maps API key is configured correctly in `app.json`.
+
+    **iOS**: Check that location permissions are granted.
+
+    **Web**: Ensure your browser supports geolocation API.
+
+    If maps still don't load, try:
+    - Restarting the app
+    - Checking your internet connection
+    - Updating to the latest app version
+  </Accordion>
+
+  <Accordion title="Real-time sync issues" icon="arrows-rotate">
+    If quest progress doesn't sync:
+    - Check your internet connection
+    - Verify Convex deployment is running
+    - Try force-closing and reopening the app
+    - Check if other real-time features work (quest list updates)
+
+    Convex uses WebSockets for real-time updates, so firewall or network restrictions may interfere.
+  </Accordion>
+</AccordionGroup>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card
+    title="Complete your first quest"
+    icon="flag-checkered"
+    href="/quickstart"
+  >
+    Follow the quickstart guide to start your first adventure
+  </Card>
+  <Card
+    title="Learn about features"
+    icon="book"
+    href="/introduction"
+  >
+    Explore all of Quest Hunter's capabilities
+  </Card>
+  <Card
+    title="API reference"
+    icon="code"
+  >
+    View Convex queries and mutations for developers
+  </Card>
+  <Card
+    title="Contributing"
+    icon="code-pull-request"
+  >
+    Submit issues or contribute to Quest Hunter development
+  </Card>
+</CardGroup>
+
+<Tip>
+  For the best experience, enable both location and camera permissions before starting your first quest!
+</Tip>

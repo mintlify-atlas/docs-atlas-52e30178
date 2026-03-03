@@ -1,0 +1,367 @@
+---
+title: iOS Deployment
+description: Deploy Quest Hunter to TestFlight and the App Store
+---
+
+## Overview
+
+This guide covers deploying Quest Hunter to iOS using Expo Application Services (EAS). You'll learn how to create builds, submit to TestFlight, and release to the App Store.
+
+## Prerequisites
+
+- Apple Developer Program membership ($99/year)
+- EAS CLI installed and configured
+- Project environment variables configured
+- Apple ID with 2FA enabled
+
+<Note>
+  Quest Hunter's iOS bundle identifier is `com.levinbaenninger.questhunter`. You'll need to register this identifier in your Apple Developer account or change it in `app.json`.
+</Note>
+
+## iOS Configuration
+
+### App Configuration
+
+Quest Hunter is configured with the following iOS settings in `app.json`:
+
+```json
+"ios": {
+  "supportsTablet": true,
+  "bundleIdentifier": "com.levinbaenninger.questhunter",
+  "infoPlist": {
+    "ITSAppUsesNonExemptEncryption": false
+  }
+}
+```
+
+### Key Features
+
+- **Tablet Support**: Enabled for iPad
+- **Encryption Compliance**: Declared as not using encryption (required for App Store submission)
+- **Location Permissions**: "Allow Quest Hunter to use your location"
+- **New Architecture**: Enabled (`newArchEnabled: true`)
+- **React Compiler**: Enabled for optimized performance
+
+## Building for iOS
+
+### Development Build (Local Testing)
+
+For local development with Expo Go or physical devices:
+
+<Steps>
+  <Step title="Build for simulator">
+    Create a development build for iOS simulator:
+    
+    ```bash
+    eas build --profile development-simulator --platform ios
+    ```
+    
+    This creates a build specifically for iOS simulators with development client enabled.
+  </Step>
+
+  <Step title="Install on simulator">
+    After the build completes, download and install:
+    
+    ```bash
+    # Download the build
+    eas build:download --platform ios --profile development-simulator
+    
+    # Install on simulator
+    xcrun simctl install booted path/to/your-app.app
+    ```
+  </Step>
+
+  <Step title="Run the app">
+    Start the development server:
+    
+    ```bash
+    bun dev
+    ```
+    
+    Or run directly on iOS:
+    
+    ```bash
+    bun run ios
+    # or
+    expo run:ios
+    ```
+  </Step>
+</Steps>
+
+### Preview Build (Internal Testing)
+
+For internal testing on physical devices without App Store:
+
+```bash
+eas build --profile preview --platform ios
+```
+
+This creates an internal distribution build that can be installed via TestFlight or direct installation.
+
+### Production Build (App Store)
+
+<Steps>
+  <Step title="Configure credentials">
+    Set up your Apple Developer credentials with EAS:
+    
+    ```bash
+    eas credentials
+    ```
+    
+    Select iOS and follow the prompts to:
+    - Add your Apple ID
+    - Configure push notification certificates
+    - Set up provisioning profiles
+  </Step>
+
+  <Step title="Create production build">
+    Build for production with auto-incrementing build number:
+    
+    ```bash
+    eas build --profile production --platform ios
+    ```
+    
+    <Note>
+      The production profile has `autoIncrement: true`, which automatically increments the build number for each build.
+    </Note>
+  </Step>
+
+  <Step title="Monitor build progress">
+    Watch the build progress:
+    
+    ```bash
+    # View build logs
+    eas build:list --platform ios
+    
+    # Or visit https://expo.dev/accounts/[your-account]/projects/quest-hunter/builds
+    ```
+  </Step>
+</Steps>
+
+## Submitting to TestFlight
+
+<Steps>
+  <Step title="Build for production">
+    First, create a production build:
+    
+    ```bash
+    eas build --profile production --platform ios
+    ```
+  </Step>
+
+  <Step title="Submit to App Store Connect">
+    Submit the build to TestFlight:
+    
+    ```bash
+    eas submit --platform ios
+    ```
+    
+    EAS will prompt you to:
+    - Select the build to submit
+    - Enter your Apple ID credentials
+    - Configure app-specific password if needed
+  </Step>
+
+  <Step title="Configure TestFlight">
+    After submission, configure TestFlight in App Store Connect:
+    
+    1. Go to [App Store Connect](https://appstoreconnect.apple.com)
+    2. Select your app
+    3. Navigate to TestFlight tab
+    4. Add internal or external testers
+    5. Provide test information and privacy policy
+  </Step>
+
+  <Step title="Wait for processing">
+    <Note>
+      Apple's review process for TestFlight typically takes 24-48 hours. Internal testing can begin immediately.
+    </Note>
+  </Step>
+</Steps>
+
+## Releasing to App Store
+
+<Steps>
+  <Step title="Prepare app metadata">
+    In App Store Connect, configure:
+    
+    - App name and subtitle
+    - Screenshots (iPhone and iPad)
+    - App description and keywords
+    - Privacy policy URL
+    - Support URL
+    - Age rating
+    - App category
+  </Step>
+
+  <Step title="Submit for review">
+    Once TestFlight build is ready:
+    
+    1. Select the build for release
+    2. Choose manual or automatic release
+    3. Submit for App Store review
+  </Step>
+
+  <Step title="App Review">
+    <Warning>
+      Review times vary from 24 hours to several days. Ensure your app complies with [App Store Review Guidelines](https://developer.apple.com/app-store/review/guidelines/).
+    </Warning>
+    
+    Common review issues:
+    - Missing privacy policy for location data
+    - Incomplete app metadata
+    - App crashes or bugs
+    - Missing required app features
+  </Step>
+</Steps>
+
+## Updating the App
+
+### Version Management
+
+Update the version in `app.json`:
+
+```json
+{
+  "expo": {
+    "version": "1.0.1"
+  }
+}
+```
+
+<Note>
+  The build number is automatically incremented by EAS when using the production profile. You only need to update the version number for new releases.
+</Note>
+
+### Release Update
+
+<Steps>
+  <Step title="Update version">
+    Increment version in `app.json`:
+    
+    ```json
+    "version": "1.1.0"
+    ```
+  </Step>
+
+  <Step title="Build and submit">
+    ```bash
+    # Build new version
+    eas build --profile production --platform ios
+    
+    # Submit to App Store
+    eas submit --platform ios
+    ```
+  </Step>
+
+  <Step title="Update App Store listing">
+    Update release notes in App Store Connect and submit for review.
+  </Step>
+</Steps>
+
+## Over-the-Air Updates (OTA)
+
+For non-native code changes (JavaScript, assets), use EAS Update:
+
+```bash
+# Publish an update
+eas update --branch production --message "Bug fixes and improvements"
+```
+
+<Warning>
+  OTA updates work for JavaScript and asset changes only. Native code changes (dependencies, permissions, etc.) require a new build submission.
+</Warning>
+
+## Troubleshooting
+
+### Code Signing Issues
+
+If you encounter code signing errors:
+
+```bash
+# Reset credentials
+eas credentials --platform ios
+
+# Select "Remove all credentials" and reconfigure
+```
+
+### Build Failures
+
+Check build logs:
+
+```bash
+eas build:view [BUILD_ID]
+```
+
+Common issues:
+- Missing environment variables
+- Invalid bundle identifier
+- Expired certificates
+- Insufficient memory during build
+
+### TestFlight Compliance
+
+<Note>
+  Quest Hunter uses location services. Ensure you provide:
+  
+  - Clear explanation of location usage in App Store metadata
+  - Privacy policy URL
+  - Proper NSLocationWhenInUseUsageDescription in Info.plist (already configured)
+</Note>
+
+### App Store Rejection
+
+Common rejection reasons:
+
+1. **Incomplete Information**: Missing privacy policy for location data
+2. **Crashes**: Test thoroughly before submission
+3. **Misleading Metadata**: Ensure screenshots match actual app functionality
+4. **Minimum Functionality**: Ensure all features work without server issues
+
+## App Store Assets Requirements
+
+### Screenshots Required
+
+- iPhone 6.7" (1290 x 2796 pixels) - Required
+- iPhone 6.5" (1242 x 2688 pixels) - Required
+- iPad Pro 12.9" (2048 x 2732 pixels) - Required if supporting iPad
+
+### App Icon
+
+Quest Hunter's icon is configured at:
+
+```
+./assets/images/icon.png
+```
+
+Requirements:
+- 1024x1024 pixels
+- PNG format
+- No transparency
+- No rounded corners (iOS adds them automatically)
+
+## Environment-Specific Builds
+
+To create builds with different environment variables:
+
+```bash
+# Production environment
+eas build --profile production --platform ios
+
+# Development environment
+eas build --profile development --platform ios
+```
+
+Environment variables are read from `.env` and bundled at build time for variables prefixed with `EXPO_PUBLIC_`.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Android Deployment" icon="android" href="/deployment/android">
+    Deploy to Google Play Store
+  </Card>
+  
+  <Card title="Web Deployment" icon="globe" href="/deployment/web">
+    Deploy web version
+  </Card>
+</CardGroup>
