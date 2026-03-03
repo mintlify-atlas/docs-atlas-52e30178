@@ -1,0 +1,169 @@
+---
+title: "Profile"
+description: "View and manage your Quest Hunter profile information"
+---
+
+## Overview
+
+The Profile screen displays your account information synced from Clerk authentication. Your profile is automatically created when you sign in and stays synchronized with your authentication provider.
+
+## Profile Information
+
+Your profile displays the following information from your Clerk account:
+
+<CardGroup cols={2}>
+  <Card title="Profile Photo" icon="image">
+    Your avatar image from your Google account
+  </Card>
+  
+  <Card title="Full Name" icon="user">
+    Your first and last name from authentication
+  </Card>
+  
+  <Card title="Email Address" icon="envelope">
+    Your primary email address
+  </Card>
+  
+  <Card title="User ID" icon="fingerprint">
+    Your unique Clerk identifier (internal)
+  </Card>
+</CardGroup>
+
+## Accessing Your Profile
+
+<Steps>
+  <Step title="Open the Profile tab">
+    Tap the **Profile** icon in the bottom navigation bar. This is typically the rightmost tab in the app.
+  </Step>
+  
+  <Step title="View your information">
+    Your profile screen displays:
+    
+    - Profile photo (80x80 circular avatar)
+    - Full name in large text
+    - Email address in smaller text below
+  </Step>
+</Steps>
+
+## Profile Data Sync
+
+Your profile information is automatically synchronized with Clerk through webhooks:
+
+```typescript
+// Profile data structure
+interface UserProfile {
+  imageUrl?: string;        // Google profile photo URL
+  fullName: string;         // Combined first + last name
+  primaryEmailAddress: {
+    emailAddress: string;   // Your email
+  };
+}
+```
+
+<Info>
+  Profile data is read-only in the Quest Hunter app. To update your profile information, modify it in your Google account settings. Changes will automatically sync to Quest Hunter.
+</Info>
+
+## Profile Implementation
+
+The Profile screen uses Clerk's `useUser` hook to access your account data:
+
+```typescript
+import { useUser } from "@clerk/clerk-expo";
+
+const ProfileScreen = () => {
+  const { user } = useUser();
+
+  return (
+    <Screen className="gap-4">
+      <View className="items-center gap-2">
+        {user?.imageUrl ? (
+          <Image
+            source={{ uri: user.imageUrl }}
+            style={{ width: 80, height: 80, borderRadius: 40 }}
+          />
+        ) : null}
+        <View className="items-center gap-0.5">
+          <Text className="text-xl font-semibold">{user?.fullName}</Text>
+          <Text className="text-muted-foreground text-sm">
+            {user?.primaryEmailAddress?.emailAddress}
+          </Text>
+        </View>
+      </View>
+    </Screen>
+  );
+};
+```
+
+## Data Privacy
+
+Your profile information is:
+
+- Stored securely in Clerk's authentication system
+- Synchronized to Convex only when needed for quest tracking
+- Never shared with third parties
+- Only visible to you within the app
+
+<Warning>
+  Your profile photo and email are linked to your quest completions and leaderboard entries (when implemented). Consider this when choosing your authentication account.
+</Warning>
+
+## Future Enhancements
+
+Planned profile features include:
+
+<AccordionGroup>
+  <Accordion title="Statistics dashboard">
+    View your overall quest statistics:
+    - Total quests completed
+    - Total XP earned
+    - Locations visited
+    - Categories explored
+    - Average completion time
+  </Accordion>
+  
+  <Accordion title="Achievement badges">
+    Display earned badges and achievements:
+    - Category completions (all quests in a category)
+    - Difficulty milestones (10/25/50 quests per difficulty)
+    - Speed achievements (fastest completions)
+    - Exploration badges (unique locations)
+  </Accordion>
+  
+  <Accordion title="Settings and preferences">
+    Manage app preferences:
+    - Notification settings
+    - Map display options
+    - Privacy controls
+    - Account management
+    - Sign out functionality
+  </Accordion>
+  
+  <Accordion title="Social features">
+    Connect with other quest hunters:
+    - Friends list
+    - Recent completions feed
+    - Shared quests
+    - Challenge invitations
+  </Accordion>
+</AccordionGroup>
+
+## Related Documentation
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="shield" href="/api/authentication">
+    Learn how Clerk authentication and user sync works
+  </Card>
+  
+  <Card title="User Progress" icon="chart-line" href="/features/user-progress">
+    Track your quest completions and XP
+  </Card>
+  
+  <Card title="Leaderboard" icon="trophy" href="/features/leaderboard">
+    Compare your stats with other users
+  </Card>
+  
+  <Card title="User API" icon="code" href="/api/users">
+    Technical documentation for user data management
+  </Card>
+</CardGroup>

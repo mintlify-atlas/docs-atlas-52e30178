@@ -37,7 +37,8 @@
               "features/quests",
               "features/locations",
               "features/user-progress",
-              "features/leaderboard"
+              "features/leaderboard",
+              "features/profile"
             ]
           },
           {
