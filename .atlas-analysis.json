@@ -1,0 +1,100 @@
+{
+  "projectType": "saas",
+  "projectName": "Quest Hunter",
+  "projectDescription": "A mobile app for creating and participating in location-based quests with gamification features.",
+  "theme": "palm",
+  "primaryColor": "#3B82F6",
+  "lightColor": "#60A5FA",
+  "darkColor": "#2563EB",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/quests",
+              "features/locations",
+              "features/user-progress",
+              "features/leaderboard"
+            ]
+          },
+          {
+            "group": "User Guide",
+            "pages": [
+              "guide/browsing-quests",
+              "guide/starting-quest",
+              "guide/completing-locations",
+              "guide/tracking-progress"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Developer Guide",
+        "groups": [
+          {
+            "group": "Architecture",
+            "pages": [
+              "dev/overview",
+              "dev/tech-stack",
+              "dev/project-structure"
+            ]
+          },
+          {
+            "group": "Backend API",
+            "pages": [
+              "api/authentication",
+              "api/quests",
+              "api/locations",
+              "api/users"
+            ]
+          },
+          {
+            "group": "Deployment",
+            "pages": [
+              "deployment/overview",
+              "deployment/ios",
+              "deployment/android",
+              "deployment/web"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Location-based quest system",
+    "Photo verification for location completion",
+    "XP and progress tracking",
+    "User authentication with Clerk",
+    "Real-time data sync with Convex",
+    "Cross-platform support (iOS, Android, Web)"
+  ],
+  "publicApiSurface": [
+    "quests.get",
+    "quests.listRecommended",
+    "quests.listNew",
+    "quests.listFinished",
+    "quests.listInProgress",
+    "quests.getStatus",
+    "quests.start",
+    "quests.complete",
+    "locations.listByQuest",
+    "locations.get",
+    "locations.listCompleted",
+    "locations.complete",
+    "locations.generateUploadUrl",
+    "users.createOrUpdate",
+    "users.getCurrent"
+  ]
+}
